@@ -217,17 +217,11 @@ def article(repo: dict, root: bool = False) -> str:
     if repo.get("inside"):
         inside = '<ul class="inside">' + "".join(f"<li>{esc(item)}</li>" for item in repo["inside"]) + "</ul>"
     credits = f'<p class="credits">{named(repo["credits"])}</p>' if repo.get("credits") else ""
-    # The game's extras: the rule its monsters live by, who hunts you, and how it's built.
+    # The game's extras: the rule its monsters live by, and how it's built.
     rule = ""
     if repo.get("rule"):
         rule = (f'<blockquote class="rule"><p>{esc(repo["rule"])}</p>'
                 f'<footer>The one rule every monster follows</footer></blockquote>')
-    entities = ""
-    if repo.get("entities"):
-        entities = ('<h4 class="sub">Who hunts you</h4><ul class="entities">' + "".join(
-            f'<li class="entity entity--{slug(e["name"])}">{ENTITY_MARKS.get(slug(e["name"]), "")}<span class="entity__name">'
-            f'<span class="visually-hidden">{esc(e["name"])}</span>{pixel_svg(e["name"], "pixel--cert")}</span>'
-            + (f'<span class="entity__line">{esc(e["line"])}</span>' if e.get("line") else "") + "</li>" for e in repo["entities"]) + "</ul>")
     status = ""
     if repo.get("status"):
         status = f'<p class="status"><span class="status__dot" aria-hidden="true"></span>{esc(repo["status"])}</p>'
@@ -249,21 +243,42 @@ def article(repo: dict, root: bool = False) -> str:
             f'<div class="repo__body">'
             f'<h3 class="repo__name" id="{key}-name"><span class="visually-hidden">{esc(repo["name"])}</span>'
             f'{pixel_svg(repo["name"], "pixel--name")}</h3>'
-            f'<p class="where">{where}</p>{status}{paragraphs}{specs}{rule}{entities}{features}{credits}{links}{inside}{"" if repo.get("hide_facts") else facts(repo)}</div></article>')
+            f'<p class="where">{where}</p>{status}{paragraphs}{specs}{rule}{features}{credits}{links}{inside}{"" if repo.get("hide_facts") else facts(repo)}</div></article>')
 
 
-ENTITY_MARKS = {
-    # The pack: three lights that pass a sighting along. The Smiler: its grin.
-    "the-hound": '<span class="pack" aria-hidden="true"><i></i><i></i><i></i></span>',
-    "the-smiler": ('<svg class="grin" viewBox="0 0 120 60" aria-hidden="true"><ellipse cx="38" cy="16" rx="7" ry="4.5"/>'
-                   '<ellipse cx="82" cy="16" rx="7" ry="4.5"/><path d="M14 30 Q60 70 106 30 Q60 52 14 30Z"/></svg>'),
-}
+def smiler() -> str:
+    """Two eyes and too many teeth, drawn as SVG."""
+    width, teeth = 240, 13
 
-SMILER = ('<div class="smiler" aria-hidden="true"><svg viewBox="0 0 120 60">'
-          '<ellipse cx="38" cy="16" rx="7" ry="4.5"/><ellipse cx="82" cy="16" rx="7" ry="4.5"/>'
-          '<path d="M14 30 Q60 70 106 30 Q60 52 14 30Z"/>'
-          '<path class="teeth" d="M24 35v6M33 39v7M42 42v7M51 44v7M60 44v8M69 44v7M78 42v7M87 39v7M96 35v6"/>'
-          '</svg></div>')
+    def lips(t: float) -> tuple[float, float, float]:
+        """x, upper lip y and lower lip y at t (0 to 1) along the grin."""
+        x = (1 - t) ** 2 * 16 + 2 * (1 - t) * t * 120 + t ** 2 * 224
+        upper = (1 - t) ** 2 * 62 + 2 * (1 - t) * t * 122 + t ** 2 * 62
+        lower = (1 - t) ** 2 * 62 + 2 * (1 - t) * t * 186 + t ** 2 * 62
+        return x, upper, lower
+
+    fangs = []
+    for i in range(teeth):
+        for offset, top in ((0.0, True), (0.5, False)):
+            left, mid, right = (min((i + offset + d) / teeth, 1) for d in (0.04, 0.5, 0.96))
+            if left >= 1:
+                continue
+            x1, u1, l1 = lips(left)
+            x2, u2, l2 = lips(mid)
+            x3, u3, l3 = lips(right)
+            if top:
+                fangs.append(f"M{x1:.1f} {u1:.1f}L{x2:.1f} {u2 + (l2 - u2) * 0.66:.1f}L{x3:.1f} {u3:.1f}Z")
+            else:
+                fangs.append(f"M{x1:.1f} {l1:.1f}L{x2:.1f} {l2 - (l2 - u2) * 0.62:.1f}L{x3:.1f} {l3:.1f}Z")
+    mouth = "M16 62Q120 122 224 62Q120 186 16 62Z"
+    return (f'<div class="smiler" aria-hidden="true"><svg viewBox="0 0 {width} 140">'
+            '<defs><radialGradient id="smiler-eye"><stop offset="0.45" stop-color="#FFFFF4"/>'
+            '<stop offset="1" stop-color="#E9DFA0"/></radialGradient>'
+            '<linearGradient id="smiler-tooth" x1="0" y1="0" x2="0" y2="1">'
+            '<stop offset="0" stop-color="#FFFFF4"/><stop offset="1" stop-color="#D9CD8C"/></linearGradient></defs>'
+            '<g class="eyes"><path d="M45 30Q68 5 96 33Q70 47 45 30Z"/><path d="M195 30Q172 5 144 33Q170 47 195 30Z"/></g>'
+            f'<path class="maw" d="{mouth}"/><path class="teeth" d="{"".join(fangs)}"/>'
+            f'<path class="lips" d="{mouth}"/></svg></div>')
 
 
 def group(data: dict, number: int) -> str:
@@ -281,7 +296,7 @@ def group(data: dict, number: int) -> str:
             '<span class="light light--bad"></span><span class="light"></span>'
             '<p class="hud"><span>PLAY &#9654;</span><span>LEVEL 0</span><span data-timecode>00:00:00</span></p></div>') if data["id"] == "game" else ""
     return (f'<section class="group group--{esc(data["id"])}" aria-labelledby="{key}">{room}'
-            f'{heading(key, number, data["title"])}{note}{body}{SMILER if data["id"] == "game" else ""}</section>')
+            f'{heading(key, number, data["title"])}{note}{body}{smiler() if data["id"] == "game" else ""}</section>')
 
 
 def competition(data: dict, number: int) -> str:

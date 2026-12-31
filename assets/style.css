@@ -677,91 +677,6 @@ span.path {
   color: var(--carpet);
 }
 
-.entities {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.entity {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 18px;
-  border: 1px solid rgb(216 196 106 / 0.35);
-  background: rgb(0 0 0 / 0.55);
-  transition: border-color 160ms ease-out, box-shadow 220ms ease-out, background-color 220ms ease-out;
-}
-
-/* The pack passes a sighting along: point at the Hound and the lights go one by one. */
-.pack {
-  position: absolute;
-  top: 20px;
-  right: 18px;
-  display: flex;
-  gap: 5px;
-}
-
-.pack i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgb(216 196 106 / 0.25);
-}
-
-.entity:hover .pack i {
-  animation: sighting 1.2s ease-out infinite;
-}
-
-.entity:hover .pack i:nth-child(2) { animation-delay: 0.2s; }
-.entity:hover .pack i:nth-child(3) { animation-delay: 0.4s; }
-
-@keyframes sighting {
-  0%, 60%, 100% { background: rgb(216 196 106 / 0.25); box-shadow: none; }
-  20% { background: #FF4D3D; box-shadow: 0 0 10px #FF4D3D; }
-}
-
-.grin {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  width: 44px;
-  fill: #FFFFF0;
-  opacity: 0.12;
-  transition: opacity 260ms ease-out, filter 260ms ease-out;
-}
-
-.entity:hover .grin {
-  opacity: 1;
-  filter: drop-shadow(0 0 8px rgb(255 255 240 / 0.9));
-}
-
-.entity:hover {
-  border-color: var(--carpet);
-  box-shadow: 0 0 30px rgb(216 196 106 / 0.2);
-}
-
-.entity__name {
-  line-height: 0;
-  color: #FFF6D5;
-}
-
-.entity__line {
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-/* The Smiler's card goes dark when you point at it: only the grin's colour is left. */
-.entity--the-smiler:hover {
-  background: var(--black);
-  border-color: rgb(255 255 240 / 0.6);
-  box-shadow: 0 0 40px rgb(255 255 240 / 0.15);
-}
-
 .features {
   margin: 0 0 8px;
   padding-left: 1.2em;
@@ -1114,26 +1029,33 @@ span.path {
 .smiler {
   position: absolute;
   right: 0;
-  bottom: 190px;
-  width: 150px;
-  opacity: 0.14;
+  bottom: 180px;
+  width: 220px;
+  padding: 28px 0;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.95), rgb(0 0 0 / 0.7) 55%, transparent);
+  opacity: 0.62;
   transition: opacity 400ms ease-out;
 }
 
 .smiler svg {
   display: block;
   width: 100%;
-  fill: #FFFFF0;
-  filter: drop-shadow(0 0 6px rgb(255 255 240 / 0.8));
+  overflow: visible;
+  filter: drop-shadow(0 0 5px rgb(255 250 205 / 0.75)) drop-shadow(0 0 18px rgb(216 196 106 / 0.45));
 }
 
-.smiler .teeth {
+.smiler .eyes { fill: url(#smiler-eye); }
+.smiler .teeth { fill: url(#smiler-tooth); }
+.smiler .maw { fill: #050402; }
+
+.smiler .lips {
   fill: none;
-  stroke: var(--black);
+  stroke: #E9DFA0;
   stroke-width: 1.6;
+  stroke-linejoin: round;
 }
 
-.smiler ellipse {
+.smiler .eyes path {
   transform-box: fill-box;
   transform-origin: center;
   animation: smiler-blink 6.5s infinite;
@@ -1880,8 +1802,8 @@ span.path {
   }
 
   .smiler {
-    width: 110px;
-    bottom: -80px;
+    width: 150px;
+    bottom: 24px;
   }
 
   .pixel--name {
@@ -2011,10 +1933,6 @@ span.path {
     height: 340px;
   }
 
-  .entities {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .group--game {
     padding: 110px 0 190px;
   }
@@ -2065,8 +1983,7 @@ span.path {
   .light--bad,
   .flag span,
   .status__dot,
-  .entity:hover .pack i,
-  .smiler ellipse,
+  .smiler .eyes path,
   .level0,
   .hat.tip {
     animation: none;

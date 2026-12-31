@@ -231,16 +231,6 @@
               "url": "https://thefarbackrooms.com/credits.html"
             }
           ],
-          "entities": [
-            {
-              "name": "The Hound",
-              "line": ""
-            },
-            {
-              "name": "The Smiler",
-              "line": ""
-            }
-          ],
           "status": "In development",
           "hide_facts": true
         }
